@@ -115,4 +115,29 @@ class SleepTrackerAppTest {
 
         assertEquals(0L, insomnia.getValue());
     }
+
+    @Test
+    void parser_shouldNormalizeCrossMidnightSession() {
+
+        String line = "01.10.25 23:50;01.10.25 06:30;GOOD";
+
+        SleepingSession session = SleepSessionParser.parse(line);
+
+        assertNotNull(session);
+
+        assertEquals(
+                LocalDateTime.parse("02.10.25 06:30", formatter),
+                session.getEnd()
+        );
+    }
+
+    @Test
+    void parser_shouldReturnNullForInvalidLine() {
+
+        String line = "$$$$$$$$";
+
+        SleepingSession session = SleepSessionParser.parse(line);
+
+        assertNull(session);
+    }
 }

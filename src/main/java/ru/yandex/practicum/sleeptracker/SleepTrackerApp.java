@@ -1,45 +1,43 @@
 package ru.yandex.practicum.sleeptracker;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class SleepTrackerApp {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
-        InputStream is = SleepTrackerApp.class
-                .getClassLoader()
-                .getResourceAsStream("sleep_log.txt");
-
-        if (is == null) {
-            throw new RuntimeException("Файл не найден!");
+        if (args.length == 0) {
+            System.out.println("Не указан путь к файлу");
+            return;
         }
 
-        List<String> lines = new BufferedReader(new InputStreamReader(is))
-                .lines()
-                .toList();
+        Path path = Path.of(args[0]);
 
-        List<SleepingSession> sessions = lines.stream()
-                .map(SleepSessionParser::parse)
-                .toList();
+        try (var reader = Files.newBufferedReader(path)) {
 
-        List<Function<List<SleepingSession>, SleepAnalysisResult>> analyzers = List.of(
-                new SessionCountAnalyzer(),
-                new MinDurationAnalyzer(),
-                new MaxDurationAnalyzer(),
-                new AverageDurationAnalyzer(),
-                new BadQualityCountAnalyzer(),
-                new InsomniaNightAnalyzer(),
-                new ChronotypeAnalyzer()
-        );
+            List<SleepingSession> sessions = reader.lines()
+                    .map(SleepSessionParser::parse)
+                    .filter(Objects::nonNull)
+                    .toList();
 
-        analyzers.stream()
-                .map(analyzer -> analyzer.apply(sessions))
-                .forEach(result ->
-                        System.out.println(result.getDescription() + ": " + result.getValue())
-                );
+            List<Function<List<SleepingSession>, SleepAnalysisResult>> analyzers = List.of(
+                    new SessionCountAnalyzer(),
+                    new MinDurationAnalyzer(),
+                    new MaxDurationAnalyzer(),
+                    new AverageDurationAnalyzer(),
+                    new BadQualityCountAnalyzer(),
+                    new InsomniaNightAnalyzer(),
+                    new ChronotypeAnalyzer()
+            );
+
+            analyzers.stream()
+                    .map(analyzer -> analyzer.apply(sessions))
+                    .forEach(result ->
+                            System.out.println(result.getDescription() + ": " + result.getValue()));
+        }
     }
 }

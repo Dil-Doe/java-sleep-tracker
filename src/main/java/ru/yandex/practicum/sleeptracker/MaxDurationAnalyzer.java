@@ -2,7 +2,6 @@ package ru.yandex.practicum.sleeptracker;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 
 public class MaxDurationAnalyzer implements Function<List<SleepingSession>, SleepAnalysisResult> {
@@ -10,13 +9,11 @@ public class MaxDurationAnalyzer implements Function<List<SleepingSession>, Slee
     @Override
     public SleepAnalysisResult apply(List<SleepingSession> sessions) {
 
-        Optional<Duration> max = sessions.stream()
+        long minutes = sessions.stream()
                 .map(session -> Duration.between(session.getStart(), session.getEnd()))
-                .max(Duration::compareTo);
-
-        long minutes = max
-                .map(Duration::toMinutes)
-                .orElse(0L);
+                .max(Duration::compareTo)
+                .orElse(Duration.ofMinutes(0))
+                .toMinutes();
 
         return new SleepAnalysisResult("Максимальная длительность сна", minutes + " минут");
     }

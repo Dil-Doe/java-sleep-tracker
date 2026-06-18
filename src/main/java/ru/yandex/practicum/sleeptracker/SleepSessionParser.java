@@ -9,12 +9,22 @@ public class SleepSessionParser {
 
     public static SleepingSession parse(String line) {
 
-        String[] parts = line.split(";");
+        try {
+            String[] parts = line.split(";");
 
-        LocalDateTime start = LocalDateTime.parse(parts[0], formatter);
-        LocalDateTime end = LocalDateTime.parse(parts[1], formatter);
-        SleepQuality quality = SleepQuality.valueOf(parts[2]);
+            LocalDateTime start = LocalDateTime.parse(parts[0], formatter);
+            LocalDateTime end = LocalDateTime.parse(parts[1], formatter);
 
-        return new SleepingSession(start, end, quality);
+            if (end.isBefore(start)) {
+                end = end.plusDays(1);
+            }
+
+            SleepQuality quality = SleepQuality.valueOf(parts[2]);
+
+            return new SleepingSession(start, end, quality);
+
+        } catch (Exception e) {
+            return null;
+        }
     }
 }
